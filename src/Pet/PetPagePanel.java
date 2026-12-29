@@ -33,6 +33,7 @@ public class PetPagePanel extends JPanel {
     private final JProgressBar xpBar = new JProgressBar();
     private final JProgressBar happinessBar = new JProgressBar(0, 100);
     private final JLabel statusLabel = new JLabel("Siap berlatih!", SwingConstants.CENTER);
+    private JButton playButton;
 
     public PetPagePanel(Member member) {
         this.member = member;
@@ -87,6 +88,9 @@ public class PetPagePanel extends JPanel {
         happinessBar.setValue(pet.getHappiness());
         happinessBar.setString("Happiness: " + pet.getHappiness() + "%");
 
+        playButton.setText("Play (" + pet.getPlaysRemaining() + "/" + Models.Pet.MAX_PLAYS_PER_WORKOUT + ")");
+        playButton.setEnabled(pet.getPlaysRemaining() > 0);
+
         gamePanel.setStage(pet.getStage());
     }
 
@@ -127,7 +131,8 @@ public class PetPagePanel extends JPanel {
         JPanel interactRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         interactRow.setOpaque(false);
         interactRow.add(createButton("Feed (-" + FEED_COST + "p)", this::feedPet));
-        interactRow.add(createButton("Play", this::playWithPet));
+        playButton = createButton("Play", this::playWithPet);
+        interactRow.add(playButton);
         interactRow.add(createButton("Pet", this::petCreature));
 
         bottom.add(statusLabel, BorderLayout.NORTH);
@@ -156,9 +161,16 @@ public class PetPagePanel extends JPanel {
 
     private void playWithPet() {
         Models.Pet pet = member.getPet();
+        if (!pet.usePlay()) {
+            statusLabel.setText("Selesaikan workout dulu untuk bermain lagi! (0/"
+                    + Models.Pet.MAX_PLAYS_PER_WORKOUT + ")");
+            refresh();
+            return;
+        }
         pet.addHappiness(10);
         pet.addXp(10);
-        statusLabel.setText(pet.getName() + " senang bermain! (+10 XP)");
+        statusLabel.setText(pet.getName() + " senang bermain! (+10 XP, sisa "
+                + pet.getPlaysRemaining() + "/" + Models.Pet.MAX_PLAYS_PER_WORKOUT + ")");
         gamePanel.triggerReaction("Fun!");
         refresh();
     }
