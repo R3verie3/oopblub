@@ -26,7 +26,8 @@ public class GamePanel extends JPanel {
     private static final Font REACTION_FONT = new Font("SansSerif", Font.BOLD, 14);
 
     private final SpriteLoader spriteLoader = new SpriteLoader();
-    private PetState.GrowthStage stage = PetState.GrowthStage.EGG;
+    private final Timer animTimer;
+    private String stage = "Telur";
     private int animFrame = 0;
     private String reactionText = null;
     private int reactionTicks = 0;
@@ -34,7 +35,7 @@ public class GamePanel extends JPanel {
     public GamePanel() {
         setPreferredSize(new Dimension(screenWidth, screenHeight));
 
-        Timer animTimer = new Timer(450, e -> {
+        animTimer = new Timer(450, e -> {
             animFrame = (animFrame + 1) % 2;
             if (reactionTicks > 0) {
                 reactionTicks--;
@@ -47,7 +48,11 @@ public class GamePanel extends JPanel {
         animTimer.start();
     }
 
-    public void setStage(PetState.GrowthStage stage) {
+    public void stopAnimation() {
+        animTimer.stop();
+    }
+
+    public void setStage(String stage) {
         this.stage = stage;
         repaint();
     }

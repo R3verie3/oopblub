@@ -6,14 +6,14 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import javax.imageio.ImageIO;
 
 /**
- * Loads pet sprites from assets/sprites/<stage>_<frame>.png (e.g. egg_0.png, egg_1.png).
- * Falls back to built-in 16x16 pixel-art placeholders when sprite files are not present,
- * so real PNG assets can be dropped in later with no code changes.
+ * Loads pet sprites from assets/sprites/<stage>_<frame>.png
+ * (telur_0.png, bayi_0.png, anak_0.png, remaja_0.png, dewasa_0.png, ..._1.png).
+ * Falls back to built-in 16x16 pixel-art placeholders when sprite files are missing.
  */
 public class SpriteLoader {
 
@@ -21,21 +21,20 @@ public class SpriteLoader {
     private static final int SPRITE_SIZE = 16;
     private static final int FRAME_COUNT = 2;
 
-    private final Map<PetState.GrowthStage, BufferedImage[]> cache =
-        new EnumMap<>(PetState.GrowthStage.class);
+    private final Map<String, BufferedImage[]> cache = new HashMap<>();
 
-    public BufferedImage getSprite(PetState.GrowthStage stage, int frame) {
-        BufferedImage[] frames = cache.computeIfAbsent(stage, this::loadStageFrames);
+    public BufferedImage getSprite(String stage, int frame) {
+        String key = (stage == null ? "telur" : stage.toLowerCase());
+        BufferedImage[] frames = cache.computeIfAbsent(key, this::loadStageFrames);
         return frames[Math.floorMod(frame, frames.length)];
     }
 
-    private BufferedImage[] loadStageFrames(PetState.GrowthStage stage) {
+    private BufferedImage[] loadStageFrames(String key) {
         BufferedImage[] frames = new BufferedImage[FRAME_COUNT];
-        String key = stage.name().toLowerCase();
         for (int i = 0; i < FRAME_COUNT; i++) {
             String filename = key + "_" + i + ".png";
             BufferedImage loaded = tryLoadImage(filename);
-            frames[i] = (loaded != null) ? loaded : createPlaceholder(stage, i);
+            frames[i] = (loaded != null) ? loaded : createPlaceholder(key, i);
         }
         return frames;
     }
@@ -59,23 +58,26 @@ public class SpriteLoader {
         return null;
     }
 
-    private BufferedImage createPlaceholder(PetState.GrowthStage stage, int frame) {
+    private BufferedImage createPlaceholder(String stageKey, int frame) {
         BufferedImage img = new BufferedImage(SPRITE_SIZE, SPRITE_SIZE, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         int bob = (frame % 2 == 1) ? -1 : 0;
 
-        switch (stage) {
-            case EGG:
-                drawEgg(g, bob);
-                break;
-            case BABY:
+        switch (stageKey) {
+            case "bayi":
                 drawSlimePet(g, bob, new Color(110, 215, 255), new Color(65, 165, 220), false, false);
                 break;
-            case TEEN:
+            case "anak":
+                drawSlimePet(g, bob, new Color(95, 210, 195), new Color(55, 160, 150), false, false);
+                break;
+            case "remaja":
                 drawSlimePet(g, bob, new Color(120, 225, 150), new Color(65, 175, 100), true, false);
                 break;
-            case ADULT:
+            case "dewasa":
                 drawSlimePet(g, bob, new Color(255, 195, 95), new Color(220, 140, 45), true, true);
+                break;
+            default:
+                drawEgg(g, bob);
                 break;
         }
 
@@ -109,13 +111,13 @@ public class SpriteLoader {
         g.fillRect(5, 8 + bob, 2, 2);
         g.fillRect(9, 8 + bob, 2, 2);
 
-        // Gym headband for Teen+
+        // Gym headband for Remaja+
         if (headband) {
             g.setColor(new Color(225, 70, 70));
             g.fillRect(3, 6 + bob, 10, 2);
         }
 
-        // Crown for Adult
+        // Crown for Dewasa
         if (crown) {
             g.setColor(new Color(255, 220, 60));
             g.fillRect(5, 3 + bob, 1, 2);
