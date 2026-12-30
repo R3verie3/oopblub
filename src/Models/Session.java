@@ -51,6 +51,7 @@ public abstract class Session implements Approvable {
             status = COMPLETED;
             this.note = note;
             member.addStreak();
+            member.getPet().resetPlays();
             earnedPoints = calculatePoints(rule);
             member.addPoints(earnedPoints);
         }

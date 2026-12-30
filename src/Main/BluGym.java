@@ -48,7 +48,7 @@ public class BluGym {
         } else if (user instanceof PersonalTrainer) {
             TrainerMenu.show(data, (PersonalTrainer) user, sc);
         } else {
-            MemberMenu.show(data, (Member) user);
+            MemberMenu.show(data, (Member) user, sc);
         }
     }
 
